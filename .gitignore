@@ -1,2 +1,4 @@
 preview*.png
+_*.html
+feedback/
 .env

@@ -22,9 +22,13 @@
   body {
     font-family: "Josefin Sans", system-ui, sans-serif;
     color: #fff;
-    background: var(--navy) url("cover.jpg") center top / cover no-repeat fixed;
+    background: var(--navy);
     min-height: 100svh;
     overflow-x: hidden;
+  }
+  body::after { /* fixed photo layer (background-attachment: fixed is ignored on phones) */
+    content: ""; position: fixed; inset: 0; z-index: -1;
+    background: url("bg.jpg") center bottom / cover no-repeat;
   }
   body::before { /* darken lower half so text reads over the beach */
     content: ""; position: fixed; inset: 0; pointer-events: none;
@@ -74,9 +78,10 @@
     padding: .9rem 1rem 1rem; box-shadow: 0 10px 40px rgba(0,0,0,.6);
   }
   .neon { font-family: "Comfortaa", sans-serif; font-weight: 700; line-height: 1.15;
-          font-size: clamp(1.9rem, 8.6vw, 3.6rem); letter-spacing: .04em; }
-  .neon span { display: inline-block; opacity: .08; color: #444; transition: color .1s; }
-  .neon span.on { opacity: 1; color: var(--c); text-shadow: 0 0 4px #fff8, 0 0 12px var(--c), 0 0 28px var(--c); animation: hum 4s infinite; animation-delay: var(--d); }
+          font-size: clamp(1.2rem, 7.4vw, 3.6rem); letter-spacing: .03em; }
+  .neon .line { display: block; white-space: nowrap; }
+  .neon .line span { display: inline-block; opacity: .08; color: #444; transition: color .1s; }
+  .neon .line span.on { opacity: 1; color: var(--c); text-shadow: 0 0 4px #fff8, 0 0 12px var(--c), 0 0 28px var(--c); animation: hum 4s infinite; animation-delay: var(--d); }
   .tour-plaque {
     display: inline-block; margin-top: .8rem; padding: .35rem 1rem; border-radius: 8px;
     border: 2px solid #eee; background: #111; font-family: "Josefin Sans"; font-weight: 600; letter-spacing: .08em;
@@ -135,7 +140,7 @@
   </div>
 
   <!-- PERSONAL NOTE: Hamish to replace or delete -->
-  <p class="note fade" id="note">Merry Christmas, my love. Front row of the carnival, you and me.</p>
+  <p class="note fade" id="note">Merry Christmas Elly. I can't wait to celebrate with you too (U2)!</p>
 
   <div class="player fade" id="playerwrap">
     <div id="spotify"></div>
@@ -154,13 +159,13 @@
   const colours = ["--n-blue","--n-pink","--n-green","--n-purple","--n-orange","--n-red","--n-white"];
   const neon = document.getElementById("neon");
   let k = 0;
-  ["THE GREATEST", "SHOW ON EARTH"].forEach((line, i) => {
-    if (i) neon.appendChild(document.createElement("br"));
+  ["THE GREATEST", "SHOW ON EARTH"].forEach((line) => {
+    const row = document.createElement("span"); row.className = "line"; neon.appendChild(row);
     [...line].forEach(ch => {
       const s = document.createElement("span");
       s.textContent = ch === " " ? "\u00A0" : ch;
       if (ch !== " ") { s.style.setProperty("--c", `var(${colours[k % colours.length]})`); s.style.setProperty("--d", `${(k*0.37)%4}s`); k++; }
-      neon.appendChild(s);
+      row.appendChild(s);
     });
   });
 
@@ -190,7 +195,7 @@
     document.getElementById("presents").classList.add("in");
     await sleep(900);
     document.getElementById("sign").classList.add("in");
-    const letters = [...neon.querySelectorAll("span")].filter(s => s.textContent.trim());
+    const letters = [...neon.querySelectorAll(".line span")].filter(s => s.textContent.trim());
     for (const s of letters) { s.classList.add("on"); await sleep(110); }
     for (const id of ["foryou","details","countdown","note","playerwrap","foot"]) {
       await sleep(700); document.getElementById(id).classList.add("in");
