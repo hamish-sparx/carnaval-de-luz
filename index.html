@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Carnaval de Luz</title>
+<meta name="theme-color" content="#0d2350">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poiret+One&family=Comfortaa:wght@700&family=Josefin+Sans:wght@300;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0d2350;
+    --sky: #2f5fa8;
+    --sand: #b49a7a;
+    --n-blue: #6fd0ff; --n-pink: #ff74b4; --n-green: #8dffb8;
+    --n-purple: #c993ff; --n-orange: #ffb661; --n-red: #ff5a6a; --n-white: #fff0d6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Josefin Sans", system-ui, sans-serif;
+    color: #fff;
+    background: var(--navy) url("cover.jpg") center top / cover no-repeat fixed;
+    min-height: 100svh;
+    overflow-x: hidden;
+  }
+  body::before { /* darken lower half so text reads over the beach */
+    content: ""; position: fixed; inset: 0; pointer-events: none;
+    background: linear-gradient(180deg, rgba(13,35,80,.15) 0%, rgba(13,35,80,.35) 45%, rgba(8,14,30,.88) 100%);
+  }
+
+  /* ---------- Gate (first screen) ---------- */
+  #gate {
+    position: fixed; inset: 0; z-index: 10;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 1.6rem; text-align: center; padding: 2rem;
+    background: radial-gradient(ellipse at center, rgba(13,35,80,.35), rgba(5,10,25,.85));
+    transition: opacity 1.2s ease, visibility 1.2s;
+  }
+  #gate.gone { opacity: 0; visibility: hidden; }
+  .album-title {
+    font-family: "Poiret One", sans-serif; letter-spacing: .08em;
+    font-size: clamp(2rem, 8.6vw, 4.5rem); line-height: 1.05;
+  }
+  .album-title .luz {
+    color: var(--n-white);
+    text-shadow: 0 0 6px #fff, 0 0 18px var(--n-orange), 0 0 36px var(--n-pink);
+    animation: hum 3.5s infinite;
+  }
+  .small-caps { font-weight: 300; letter-spacing: .4em; text-transform: uppercase; font-size: .85rem; opacity: .9; }
+  #enter {
+    font: 600 1.05rem "Josefin Sans", sans-serif; letter-spacing: .25em; text-transform: uppercase;
+    color: var(--n-white); background: transparent; cursor: pointer;
+    padding: 1rem 2rem; border-radius: 999px; border: 2px solid var(--n-white);
+    box-shadow: 0 0 8px var(--n-orange), inset 0 0 8px var(--n-orange);
+    text-shadow: 0 0 8px var(--n-orange);
+    animation: pulse 2.2s ease-in-out infinite;
+  }
+  .hint { font-size: .8rem; opacity: .7; letter-spacing: .1em; }
+
+  /* ---------- Reveal ---------- */
+  main {
+    position: relative; z-index: 1;
+    min-height: 100svh; display: flex; flex-direction: column; align-items: center;
+    justify-content: flex-end; gap: 1.4rem; text-align: center;
+    padding: 18vh 1.25rem calc(2rem + env(safe-area-inset-bottom));
+    max-width: 760px; margin: 0 auto;
+  }
+  .presents { font-family: "Poiret One", sans-serif; font-size: 1.3rem; letter-spacing: .3em; text-transform: uppercase; }
+  .sign {
+    background: rgba(20,14,12,.82); border: 3px solid #3a2d27; border-radius: 6px;
+    padding: .9rem 1rem 1rem; box-shadow: 0 10px 40px rgba(0,0,0,.6);
+  }
+  .neon { font-family: "Comfortaa", sans-serif; font-weight: 700; line-height: 1.15;
+          font-size: clamp(1.9rem, 8.6vw, 3.6rem); letter-spacing: .04em; }
+  .neon span { display: inline-block; opacity: .08; color: #444; transition: color .1s; }
+  .neon span.on { opacity: 1; color: var(--c); text-shadow: 0 0 4px #fff8, 0 0 12px var(--c), 0 0 28px var(--c); animation: hum 4s infinite; animation-delay: var(--d); }
+  .tour-plaque {
+    display: inline-block; margin-top: .8rem; padding: .35rem 1rem; border-radius: 8px;
+    border: 2px solid #eee; background: #111; font-family: "Josefin Sans"; font-weight: 600; letter-spacing: .08em;
+    box-shadow: 0 0 10px #fff6;
+  }
+  .fade { opacity: 0; transform: translateY(12px); transition: opacity 1s ease, transform 1s ease; }
+  .fade.in { opacity: 1; transform: none; }
+  .for-you { font-family: "Poiret One"; font-size: clamp(1.6rem, 6vw, 2.4rem); }
+  .details { font-size: 1.15rem; line-height: 1.6; }
+  .details strong { font-weight: 600; letter-spacing: .05em; }
+  .countdown { display: flex; gap: .8rem; justify-content: center; }
+  .countdown div { min-width: 4.4rem; padding: .6rem .4rem; border: 1px solid #fff5; border-radius: 10px; background: rgba(13,35,80,.55); }
+  .countdown b { display: block; font: 700 1.7rem "Comfortaa"; color: var(--n-white); text-shadow: 0 0 10px var(--n-orange); }
+  .countdown small { font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; opacity: .8; }
+  .note { font-family: "Poiret One"; font-size: 1.25rem; line-height: 1.5; max-width: 32rem; }
+  .player { width: 100%; }
+  .player-hint { font-size: .85rem; opacity: .8; margin-top: .5rem; }
+  .player-hint a { color: var(--n-white); }
+  footer { font-size: .75rem; opacity: .55; letter-spacing: .15em; padding-top: .5rem; }
+
+  @keyframes hum { 0%,100% { opacity: 1 } 47% { opacity: 1 } 48% { opacity: .75 } 49% { opacity: 1 } 80% { opacity: .95 } }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 6px var(--n-orange), inset 0 0 6px var(--n-orange) } 50% { box-shadow: 0 0 22px var(--n-orange), inset 0 0 12px var(--n-orange) } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<section id="gate">
+  <p class="small-caps">For Luz</p>
+  <h1 class="album-title">Carnaval de <span class="luz">Luz</span></h1>
+  <button id="enter" type="button">Tap to enter</button>
+  <p class="hint">Sound up 🔊</p>
+</section>
+
+<main>
+  <p class="presents fade" id="presents">Carnaval de Luz presents</p>
+
+  <div class="sign fade" id="sign">
+    <div class="neon" id="neon" aria-label="The Greatest Show on Earth"></div>
+    <div class="tour-plaque">WORLD TOUR 2027</div>
+  </div>
+
+  <p class="for-you fade" id="foryou">Elena, we're going.</p>
+
+  <p class="details fade" id="details">
+    <strong>U2 · LIVE</strong><br>
+    BC Place, Vancouver<br>
+    Monday, October 18, 2027 · 7:30 p.m.<br>
+    <span style="opacity:.8">with The War on Drugs</span>
+  </p>
+
+  <div class="countdown fade" id="countdown" aria-label="Countdown to the show">
+    <div><b id="cd-d">–</b><small>days</small></div>
+    <div><b id="cd-h">–</b><small>hours</small></div>
+    <div><b id="cd-m">–</b><small>min</small></div>
+  </div>
+
+  <!-- PERSONAL NOTE: Hamish to replace or delete -->
+  <p class="note fade" id="note">Merry Christmas, my love. Front row of the carnival, you and me.</p>
+
+  <div class="player fade" id="playerwrap">
+    <div id="spotify"></div>
+    <p class="player-hint" id="playerhint">Not playing? Press ▶ above, or <a id="openlink" href="#" target="_blank" rel="noopener">open the album in Spotify</a>.</p>
+  </div>
+
+  <footer class="fade" id="foot">Christmas 2026 · with love, Hamish</footer>
+</main>
+
+<script>
+  // ---- Settings ----
+  const SPOTIFY_URI = "spotify:album:07Q9bUJarYrFjhxofoenM0";   // Carnaval De Luz, standard edition; opens on track 1, "Go (Carnaval De Luz)"
+  const SHOW_TIME   = new Date("2027-10-18T19:30:00-07:00"); // showtime 7:30 p.m. PDT (from Ticketmaster)
+
+  // Neon letters, coloured like the tour sign
+  const colours = ["--n-blue","--n-pink","--n-green","--n-purple","--n-orange","--n-red","--n-white"];
+  const neon = document.getElementById("neon");
+  let k = 0;
+  ["THE GREATEST", "SHOW ON EARTH"].forEach((line, i) => {
+    if (i) neon.appendChild(document.createElement("br"));
+    [...line].forEach(ch => {
+      const s = document.createElement("span");
+      s.textContent = ch === " " ? "\u00A0" : ch;
+      if (ch !== " ") { s.style.setProperty("--c", `var(${colours[k % colours.length]})`); s.style.setProperty("--d", `${(k*0.37)%4}s`); k++; }
+      neon.appendChild(s);
+    });
+  });
+
+  // Spotify embed (iFrame API)
+  let controller = null, wantPlay = false;
+  const openlink = document.getElementById("openlink");
+  openlink.href = "https://open.spotify.com/" + SPOTIFY_URI.split(":").slice(1).join("/");
+  window.onSpotifyIframeApiReady = (IFrameAPI) => {
+    IFrameAPI.createController(document.getElementById("spotify"),
+      { uri: SPOTIFY_URI, width: "100%", height: 152 },
+      (c) => {
+        controller = c;
+        c.addListener("playback_update", e => {
+          if (!e.data.isPaused) document.getElementById("playerhint").style.visibility = "hidden";
+        });
+        if (wantPlay) c.play();
+      });
+  };
+
+  // Gate -> reveal
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  document.getElementById("enter").addEventListener("click", async () => {
+    wantPlay = true;
+    if (controller) controller.play();
+    document.getElementById("gate").classList.add("gone");
+    await sleep(900);
+    document.getElementById("presents").classList.add("in");
+    await sleep(900);
+    document.getElementById("sign").classList.add("in");
+    const letters = [...neon.querySelectorAll("span")].filter(s => s.textContent.trim());
+    for (const s of letters) { s.classList.add("on"); await sleep(110); }
+    for (const id of ["foryou","details","countdown","note","playerwrap","foot"]) {
+      await sleep(700); document.getElementById(id).classList.add("in");
+    }
+  });
+
+  // Countdown
+  function tick() {
+    let ms = Math.max(0, SHOW_TIME - new Date());
+    const d = Math.floor(ms / 864e5); ms -= d * 864e5;
+    const h = Math.floor(ms / 36e5);  ms -= h * 36e5;
+    const m = Math.floor(ms / 6e4);
+    document.getElementById("cd-d").textContent = d;
+    document.getElementById("cd-h").textContent = h;
+    document.getElementById("cd-m").textContent = m;
+  }
+  tick(); setInterval(tick, 30000);
+</script>
+<script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
+</body>
+</html>
